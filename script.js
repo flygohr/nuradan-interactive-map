@@ -66,11 +66,16 @@ let gridSizeCRS = tilesW / gridW;
 
 // console.log(gridSizeCRS) // 0.125, or grid step size for mapping grid purposes
 
+let actualMaxZoom = 8
+if (params.debug == "true") {
+  actualMaxZoom = 10
+}
+
 let base = L.tileLayer("images/base/{z}/{x}/{y}.png", {
   maxNativeZoom: 8,
   minNativeZoom: 5,
   minZoom: 4,
-  maxZoom: 8,
+  maxZoom: actualMaxZoom,
   noWrap: true,
   bounds: bounds,
   attribution:
@@ -428,6 +433,44 @@ function displayLevels(zoomLevel) {
 
       map.addLayer(landmarksLayer);
       layerControl.addOverlay(landmarksLayer, "Points of interest");
+
+      map.addLayer(zonesLayer);
+      layerControl.addOverlay(zonesLayer, "Zone boundaries");
+
+      break;
+    case 9:
+
+      if (debugMode == false) {
+        layerControl.addTo(map)
+      }
+
+      map.removeLayer(regionsLayer);
+      layerControl.removeLayer(regionsLayer)
+
+      map.removeLayer(landmarksLayer);
+      layerControl.removeLayer(landmarksLayer)
+
+      map.removeLayer(zonesLayer);
+      layerControl.removeLayer(zonesLayer)
+
+      map.addLayer(zonesLayer);
+      layerControl.addOverlay(zonesLayer, "Zone boundaries");
+
+      break;
+    case 10:
+
+      if (debugMode == false) {
+        layerControl.addTo(map)
+      }
+
+      map.removeLayer(regionsLayer);
+      layerControl.removeLayer(regionsLayer)
+
+      map.removeLayer(landmarksLayer);
+      layerControl.removeLayer(landmarksLayer)
+
+      map.removeLayer(zonesLayer);
+      layerControl.removeLayer(zonesLayer)
 
       map.addLayer(zonesLayer);
       layerControl.addOverlay(zonesLayer, "Zone boundaries");
