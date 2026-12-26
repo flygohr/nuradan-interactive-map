@@ -68,7 +68,7 @@ let gridSizeCRS = tilesW / gridW;
 
 let actualMaxZoom = 8
 if (params.debug == "true") {
-  actualMaxZoom = 10
+  actualMaxZoom = 14
 }
 
 let base = L.tileLayer("images/base/{z}/{x}/{y}.png", {
@@ -331,6 +331,61 @@ function createMarkers(markersData) {
   // layerControl.addOverlay(landmarksLayer, "Points of interest");
 }
 
+// TODO: programmatically add maps from CSV data? or local db, now that I'm at it
+// TODO: merge images into a layer, tile it, lighter to load?
+// TODO: only when zoom > 8, try to blur the remaining map OR stop showing the map layers and instead show colored tiles everywhere
+
+let ingameZones = [] // Array to store all the pixel-art in-game zones
+
+// y	x	width	height
+// -129	378	2	2
+var SundFieldsImageUrl = 'images/in-game/mts/sund_fields.png',
+	SundFieldsImageBounds = [
+        [gridSizeCRS * -129, gridSizeCRS * 378], // NW
+        [
+          gridSizeCRS * (-129 - 2),
+          gridSizeCRS * (378 + 2),
+        ], // SW
+      ];
+ingameZones.push(L.imageOverlay(SundFieldsImageUrl, SundFieldsImageBounds, {className: "pixel-art"}))
+
+// Sund	-130	377	1	1
+var SundImageUrl = 'images/in-game/mts/sund.png',
+	SundImageBounds = [
+        [gridSizeCRS * -130, gridSizeCRS * 377], // NW
+        [
+          gridSizeCRS * (-130 - 1),
+          gridSizeCRS * (377 + 1),
+        ], // SW
+      ];
+ingameZones.push(L.imageOverlay(SundImageUrl, SundImageBounds, {className: "pixel-art"}))
+
+// Clairvoyant Rise	-127	377	1	3
+var ClairvoyantRiseImageUrl = 'images/in-game/mts/clairvoyant_rise.png',
+	ClairvoyantRiseImageBounds = [
+        [gridSizeCRS * -127, gridSizeCRS * 377], // NW
+        [
+          gridSizeCRS * (-127 - 3),
+          gridSizeCRS * (377 + 1),
+        ], // SW
+      ];
+ingameZones.push(L.imageOverlay(ClairvoyantRiseImageUrl, ClairvoyantRiseImageBounds, {className: "pixel-art"}))
+
+// Sund Slope	FALSE	-131	377	2	3
+var customRectBounds = [
+  [gridSizeCRS * -131, gridSizeCRS * 377], // NW
+  [
+    gridSizeCRS * (-131 - 3),
+    gridSizeCRS * (377 + 2),
+  ],
+];
+ingameZones.push(L.rectangle(customRectBounds, {fillOpacity: 1.0, color: "#809562", weight: 1}))
+
+if (params.debug == true) {
+  let ingameMaps = L.layerGroup(ingameZones).addTo(map);
+}
+
+
 displayLevels(map.getZoom())
 
 map.on("load", function () {
@@ -478,3 +533,4 @@ function displayLevels(zoomLevel) {
       break;
   }
 }
+
